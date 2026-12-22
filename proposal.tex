@@ -1,0 +1,177 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+
+\begin{document}
+
+\title{Samud AI: A Fault-Tolerant, Voice-Enabled Multilingual Intelligent Tutoring System with Phonetic Transliteration for Indian STEM Learners}
+
+\author{
+\IEEEauthorblockN{[INSERT: Student Name 1], [INSERT: Student Name 2], [INSERT: Student Name 3], [INSERT: Guide Name]}
+\IEEEauthorblockA{\textit{Department of [INSERT: Department Name]} \\
+\textit{[INSERT: Institution Name, City, India]} \\
+\{[INSERT: email1], [INSERT: email2], [INSERT: email3], [INSERT: guide\_email]\}@[INSERT: domain]}
+}
+
+\maketitle
+
+\begin{abstract}
+Students studying science and mathematics in Indian regional languages face steep barriers when using modern AI tutoring tools, which predominantly assume English proficiency, native-script keyboard fluency, and continuous access to reliable cloud APIs. We present a research proposal for \textit{Samud AI}, a multilingual intelligent tutoring system (ITS) supporting nine Indian and English locales across nine school and undergraduate subjects. Our working prototype pairs a React-based interface---integrating browser speech recognition, speech synthesis, KaTeX mathematical typesetting, and an on-demand phonetic English-to-Indic transliteration helper---with a Node.js backend that distributes text inference across multiple Groq API keys via round-robin routing and delegates multimodal image explanations to Gemini 1.5 Flash. To bridge the gap between a working prototype and a rigorous IEEE conference study, this proposal defines an evaluation plan and proposes extending the system with curriculum-grounded Retrieval-Augmented Generation (RAG) and dedicated Indic benchmarks. Empirical latency, translation/transliteration accuracy, and learning-gain metrics remain to be collected in a two-week pilot study.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Intelligent Tutoring Systems, Indian-Language NLP, Multilingual Chatbots, Phonetic Transliteration, Retrieval-Augmented Generation, STEM Education
+\end{IEEEkeywords}
+
+\section{Problem Statement and Motivation}
+Personalized tutoring in science, technology, engineering, and mathematics (STEM) remains inaccessible to large segments of Indian school learners whose primary medium of instruction is a regional language rather than English. Although large language models (LLMs) can generate step-by-step explanations and practice problems, deploying them effectively for regional learners exposes four intertwined challenges.
+
+First, standard machine translation and generic chat interfaces lack pedagogical structure. Simply translating English answers into Telugu, Tamil, or Hindi often strips away curriculum alignment, scaffolding, and Socratic questioning. Second, typing in Indic scripts imposes severe input friction: most student smartphones and desktops default to Latin QWERTY keyboards, making it difficult for learners to enter technical queries in native scripts without specialized input method editors (IMEs). Third, learners frequently mix regional grammar with English STEM terminology (code-mixing) and depend on spoken interaction rather than text alone. Fourth, prototype educational apps built on a single commercial LLM API key are architecturally fragile; rate limits (HTTP 429), quota exhaustion, or sudden model deprecations halt classroom and self-study usage.
+
+Addressing these gaps requires uniting multilingual voice and phonetic input, structured pedagogical workflows, reliable mathematical formula rendering, and resilient multi-key inference within a unified, low-cost tutoring platform.
+
+\section{Literature Review}
+Table~\ref{tab:lit_review} synthesizes 20 peer-reviewed and preprint works spanning intelligent tutoring systems (ITS), LLMs in education, educational chatbots, retrieval-augmented generation (RAG), Indian-language NLP, speech processing, and code-mixing.
+
+\begin{table*}[t]
+\centering
+\caption{Summary of 20 Related Works Across ITS, Educational LLMs, RAG, Indic NLP, Speech, and Code-Mixing}
+\label{tab:lit_review}
+\scriptsize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}p{0.38cm}p{2.35cm}p{1.95cm}p{3.95cm}p{3.85cm}p{3.15cm}@{}}
+\toprule
+\textbf{No.} & \textbf{Authors, Year} & \textbf{Venue} & \textbf{What It Did} & \textbf{Limitation / Disadvantage} & \textbf{DOI or URL} \\
+\midrule
+1 & Paladines \& Ram\'irez, 2020 \cite{paladines2020} & IEEE Access & Systematic review of 33 natural-language dialogue ITS architectures, strategies, and evaluations. & Earlier symbolic/statistical NLU methods struggle with unanticipated student phrasing and non-STEM domains. & \url{10.1109/ACCESS.2020.3021383} \\
+2 & Kasneci et al., 2023 \cite{kasneci2023} & Learn. Individ. Differ. & Position synthesis on LLM opportunities and risks for teachers and learners. & Highlights hallucination risks, prompt brittleness, and societal bias; offers no empirical system trial. & \url{10.1016/j.lindif.2023.102274} \\
+3 & Macina et al., 2023 \cite{macina2023} & Findings EMNLP & Built MathDial ($\sim$3,000 teacher--LLM simulated dialogues) annotated with pedagogical scaffolding moves. & Covers English math word problems only and relies on simulated rather than live classroom students. & \url{10.18653/v1/2023.findings-emnlp.372} \\
+4 & LearnLM Team, 2024 \cite{learnlm2024} & arXiv (Google) & Tuned Gemini models for pedagogical instruction following and Socratic guidance. & Evaluators noted occasional patronizing tone; system lacks Indic script-input or voice workflows. & \url{10.48550/arXiv.2412.16429} \\
+5 & Li et al., 2025 \cite{li2025tutorllm} & arXiv / INTERACT & Combined Knowledge Tracing (MLFBK) with RAG and content scraping in TutorLLM. & Evaluated in English/computing contexts without Indic speech, transliteration, or low-resource support. & \url{10.48550/arXiv.2502.15709} \\
+6 & Hang et al., 2024 \cite{hang2024} & IEEE Access & Proposed MCQGen using RAG, chain-of-thought, and self-refinement for personalized MCQs. & User study had a small sample size and limited quantitative evidence on long-term learning gains. & \url{10.1109/ACCESS.2024.3420709} \\
+7 & Kuhail et al., 2023 \cite{kuhail2023} & Educ. Inf. Technol. & Reviewed 36 educational chatbot studies across roles, platforms, and design principles. & Many systems used rigid scripted paths, neglected HCI usability heuristics, and lacked outcome evidence. & \url{10.1007/s10639-022-11177-3} \\
+8 & Singh et al., 2023 \cite{singh2023icccnt} & IEEE ICCCNT & Built an Indian-language QA chatbot comparing MuRIL, IndicBERT, and XLM-R without MT. & Restricted to extractive fixed-response QA and struggles with low-resource dialects and code-mixing. & \url{10.1109/ICCCNT56998.2023.10307978} \\
+9 & Li et al., 2024 \cite{li2024edubot} & SIGDIAL (ACL) & Proposed Curriculum-Driven EduBot using synthetic textbook-aligned dialogue data. & Inherits synthetic LLM artifacts such as unnatural stage-action cues and wrong user assumptions. & \url{10.18653/v1/2024.sigdial-1.35} \\
+10 & Lewis et al., 2020 \cite{lewis2020} & NeurIPS & Introduced RAG combining parametric seq2seq memory with a dense Wikipedia index. & Relies on a static Wikipedia corpus, single-step retrieval, and higher decoding overhead (RAG-Token). & \url{10.48550/arXiv.2005.11401} \\
+11 & Lee, 2025 \cite{lee2025} & Educ. Inf. Technol. & Built a statistics tutor grounding ChatGPT via RAG over validated course notes. & Assessed on only 20 curated test questions by instructors without a student learning-gain trial. & \url{10.1007/s10639-024-13129-5} \\
+12 & Kakwani et al., 2020 \cite{kakwani2020} & Findings EMNLP & Released IndicCorp, IndicGLUE, and compact ALBERT-based IndicBERT across 12 languages. & Encoder-only NLU model with $\sim$10$\times$ fewer parameters than XLM-R; cannot perform text generation. & \url{10.18653/v1/2020.findings-emnlp.445} \\
+13 & Gala et al., 2023 \cite{gala2023} & TMLR / arXiv & Released BPCC parallel corpus and IndicTrans2 supporting all 22 scheduled Indian languages. & Lower performance on ultra-low-resource languages and lacks unconstrained code-mixed handling. & \url{10.48550/arXiv.2305.16307} \\
+14 & Madhani et al., 2023 \cite{madhani2023} & Findings EMNLP & Released Aksharantar dataset and IndicXlit transliteration models across 21 Indic languages. & Operates at isolated word level without sentence context, struggling on rare or OOV loanwords. & \url{10.18653/v1/2023.findings-emnlp.4} \\
+15 & Gala et al., 2024 \cite{gala2024airavata} & arXiv & Fine-tuned OpenHathi into Airavata (7B) with IndicInstruct datasets for assistive tasks. & Initial release is restricted strictly to Hindi and does not cover Dravidian or other Indic languages. & \url{https://arxiv.org/abs/2401.15006} \\
+16 & Singh et al., 2024 \cite{singh2024indicgenbench} & ACL & Introduced IndicGenBench across 29 Indic languages for MT, QA, and cross-lingual summary. & Translation-derived splits can miss local cultural entities and exclude complex reasoning tasks. & \url{10.18653/v1/2024.acl-long.595} \\
+17 & Bhogale et al., 2023 \cite{bhogale2023} & INTERSPEECH / arXiv & Collated 59-benchmark Vistaar ASR suite and trained IndicWhisper across 12 languages. & Emphasizes scripted/read corpora and strict canonical spellings that penalize code-mixed variants. & \url{10.48550/arXiv.2305.15386} \\
+18 & Varadhan et al., 2024 \cite{varadhan2024} & INTERSPEECH & Released Rasa expressive TTS dataset and low-resource recipes for Assamese, Bengali, Tamil. & Studio expressive data is costly, and complex emotions (fear, surprise) show lower naturalness. & \url{10.21437/Interspeech.2024-2421} \\
+19 & Khanuja et al., 2020 \cite{khanuja2020} & ACL & Created GLUECoS benchmark for code-switched NLU tasks (LID, POS, NER, QA, NLI). & Covers only Hindi--English and Spanish--English NLU, omitting Dravidian pairs and open generation. & \url{10.18653/v1/2020.acl-main.329} \\
+20 & Chadha et al., 2022 \cite{chadha2022} & arXiv & Applied wav2vec 2.0/XLSR-53 with LID conditioning for Indic code-mixed ASR. & Suffers negative transfer on noisy subsets (e.g., Marathi) and high compute footprint (310M params). & \url{10.48550/arXiv.2203.16578} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Research Gap}
+Analyzing the 20 works in Table~\ref{tab:lit_review} reveals four concrete research gaps that no single existing system addresses simultaneously:
+\begin{enumerate}
+    \item \textbf{Pedagogy vs. Indic Multilingualism:} State-of-the-art pedagogical datasets and tutors such as MathDial \cite{macina2023}, LearnLM \cite{learnlm2024}, TutorLLM \cite{li2025tutorllm}, and Lee's RAG tutor \cite{lee2025} focus on English or single-curriculum settings. Conversely, Indian-language systems such as Singh et al. \cite{singh2023icccnt} and Airavata \cite{gala2024airavata} either remain extractive or cover a single Indic language, leaving multi-language STEM scaffolding underexplored.
+    \item \textbf{Keyboard Friction and Code-Mixed Queries:} Transliteration benchmarks such as Aksharantar \cite{madhani2023} operate on isolated words without conversational context, while code-mixing benchmarks such as GLUECoS \cite{khanuja2020} omit Dravidian--English generative tutoring. Students still lack an integrated interface that bridges phonetic Latin typing, Indic speech, and STEM math notation.
+    \item \textbf{Unverified Syllabus Grounding in Indic Tutors:} Pure LLM tutors risk hallucinations \cite{kasneci2023}, yet educational RAG prototypes \cite{hang2024,lee2025} have not been integrated with multi-script Indic tutoring and formula-safe JSON/LaTeX output pipelines.
+    \item \textbf{Operational Resilience:} Academic prototypes rarely design or benchmark fault-tolerant API routing to mitigate provider rate limits and model deprecations during concurrent student use.
+\end{enumerate}
+
+\section{Objectives}
+Our project targets four measurable objectives prior to full conference paper submission:
+\begin{enumerate}
+    \item \textbf{Multilingual Pedagogical Coverage:} Deliver an interactive web tutor supporting at least 9 languages (8 Indic languages plus English) with Socratic, Friendly, and Strict personas, KaTeX math rendering, and multimodal image explanations, achieving $\ge$ [INSERT: target, e.g., 95\%] valid JSON parsing across automated quiz, flashcard, and curriculum endpoints.
+    \item \textbf{Input Accessibility:} Achieve $\ge$ [INSERT: target, e.g., 85\%] phonetic-to-Indic transliteration adequacy (character/word accuracy on a curated STEM test set) alongside end-to-end voice input/output in regional locales.
+    \item \textbf{Curriculum Grounding (Proposed Extension):} Integrate a lightweight RAG pipeline over [INSERT: target syllabus, e.g., NCERT Class 8--10 Science/Mathematics PDFs] to reduce factual hallucination rates relative to ungrounded prompting.
+    \item \textbf{Inference Resilience and Usability:} Demonstrate reduced request failure rate under simulated API key exhaustion via round-robin multi-key routing, and achieve a System Usability Scale (SUS) score $\ge$ [INSERT: target, e.g., 70] in a pilot student study.
+\end{enumerate}
+
+\section{Proposed Methodology and System Architecture}
+Fig.~\ref{fig:arch} outlines the two-tier architecture: the implemented prototype (solid workflow) and the planned RAG/evaluation layer (proposed for the full paper).
+
+\begin{figure}[t]
+\centering
+\fbox{\parbox{0.92\columnwidth}{\centering\scriptsize
+\textbf{Client Layer (React 19 + Vite + Tailwind CSS v4)}\\
+Voice (Web Speech API \texttt{*-IN}) $\mid$ Phonetic Input Box $\mid$ Image Upload (Snap \& Learn)\\
+KaTeX / \texttt{remark-math} Renderer $\mid$ Quiz, Flashcards, Paths, XP/Streaks (\texttt{localStorage})\\[4pt]
+$\downarrow$ \textit{REST JSON over HTTP} $\downarrow$\\[4pt]
+\textbf{Backend Layer (Node.js + Express 5)}\\
+Round-Robin Groq Load Balancer (\texttt{GROQ\_API\_KEY\_1..3}, \texttt{openai/gpt-oss-120b})\\
++ Gemini 1.5 Flash Multimodal Vision \& Fallback $\mid$ Safe \texttt{jsonMode} / LaTeX Sanitizer\\[4pt]
+$\downarrow$ \textit{Proposed Next Phase (Before Full Paper)} $\downarrow$\\[4pt]
+\textbf{Curriculum RAG \& Indic Grounding Module}\\
+Chunked Textbook Vector Index (NCERT/State Board) + Evaluation Harness
+}}
+\caption{System architecture of Samud AI showing the implemented full-stack prototype and the proposed curriculum RAG extension.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Implemented Core Pipeline}
+\begin{itemize}
+    \item \textbf{Frontend Interaction \& Math Rendering:} Built with React 19, Vite, and Tailwind CSS v4. Mathematical derivations returned by LLMs are parsed with \texttt{remark-math} and \texttt{rehype-katex}. Voice queries capture audio via \texttt{webkitSpeechRecognition} configured to BCP-47 Indian locales (e.g., \texttt{te-IN}, \texttt{ta-IN}, \texttt{hi-IN}), and responses are read aloud via \texttt{SpeechSynthesis}.
+    \item \textbf{Phonetic Transliteration Helper:} Before sending a chat query, learners can convert Romanized phonetic text (e.g., Telugu or Hindi typed in Latin letters) into native script via \texttt{/api/transliterate}.
+    \item \textbf{Fault-Tolerant Multi-Key Routing \& Safe Sanitization:} A round-robin scheduler cycles text requests across configured Groq API keys (\texttt{openai/gpt-oss-120b}), falling back to Gemini 1.5 Flash when no Groq key is active and routing image payloads directly to Gemini. A \texttt{jsonMode} flag bypasses LaTeX bracket normalization for structured endpoints (\texttt{/api/quiz}, \texttt{/api/curriculum}, \texttt{/api/flashcards}, \texttt{/api/daily-challenge}) to prevent JSON array corruption.
+\end{itemize}
+
+\subsection{Proposed Extension for Full Paper}
+To ground explanations in verified school curricula and address hallucination risks \cite{kasneci2023,lewis2020}, we will add a textbook retrieval module indexing open NCERT Science and Mathematics chapters into dense embeddings, injecting top-$k$ retrieved passages into the \texttt{/api/chat} and \texttt{/api/quiz} prompts, and optionally benchmarking dedicated Indic models (IndicTrans2 \cite{gala2023}, IndicXlit \cite{madhani2023}, and IndicWhisper \cite{bhogale2023}) against pure LLM prompting.
+
+\section{Work Completed So Far}
+The following modules are implemented and running in the current codebase:
+\begin{itemize}
+    \item \textbf{Multilingual Chat \& Back-Translation (\texttt{/api/chat}, \texttt{/api/translate}):} Supports 9 languages, 9 subjects, 3 personas, 3 difficulty levels, conversation history context (last 6 turns), 3 follow-up suggestion chips, and on-demand English translation.
+    \item \textbf{Phonetic Transliteration \& Voice Loop (\texttt{/api/transliterate}):} Converts Latin-script phonetic inputs to native Indic script and integrates browser STT/TTS per language locale.
+    \item \textbf{Multimodal Snap \& Learn (\texttt{/api/explain-snap}):} Accepts textbook/problem photos up to 4\,MB and generates structured four-section explanations via Gemini 1.5 Flash.
+    \item \textbf{Active Recall \& Gamification Modules:} Implements dynamic 5-question MCQ quizzes (\texttt{/api/quiz}), 5-module curricula and lessons (\texttt{/api/curriculum}, \texttt{/api/lesson}), spaced-repetition flashcards (\texttt{/api/flashcards}), daily challenges (\texttt{/api/daily-challenge}), Markdown note export (\texttt{/api/summarize}), bookmarks, and XP/level/streak persistence in \texttt{localStorage}.
+\end{itemize}
+
+\section{Evaluation Plan (1--2 Weeks)}
+Because no quantitative benchmark or user study has been conducted yet, we propose a focused two-week evaluation doable before paper drafting:
+\begin{enumerate}
+    \item \textbf{Test Set Construction (Days 1--3):} Curate [INSERT: e.g., 90] STEM questions across 3 languages (e.g., Telugu, Hindi, English) and 3 subjects (Mathematics, Physics, Biology) drawn from open NCERT exercises, paired with [INSERT: e.g., 45] Romanized phonetic queries and [INSERT: e.g., 15] textbook diagram images.
+    \item \textbf{Automated \& Fault-Tolerance Metrics (Days 4--7):} Compare (a) base ungrounded LLM prompting vs. (b) Samud AI with proposed RAG grounding on factual accuracy (expert rubric 1--5), JSON schema validity rate (\%), KaTeX formula render success rate (\%), transliteration Character Error Rate (CER) against native references, and request success rate / p95 latency under single-key vs. 3-key round-robin load.
+    \item \textbf{Pilot User Study (Days 8--12):} Recruit [INSERT: $N=15$--$20$] school/undergraduate learners to complete a 20-minute guided session (phonetic/voice query, lesson, and quiz), measuring pre/post 5-question quiz delta, SUS usability score, and qualitative native-language clarity ratings.
+\end{enumerate}
+
+\section{Expected Contributions and Our Own Limitations}
+\subsection{Expected Contributions}
+This work aims to contribute: (1) an open, voice- and phonetic-accessible multilingual STEM tutoring architecture covering eight scheduled Indian languages plus English; (2) empirical evidence comparing ungrounded vs. curriculum-grounded Indic tutoring and word/sentence transliteration accuracy; and (3) a practical multi-key load-balancing and math-safe JSON sanitization pattern for resilient student-facing LLM deployment.
+
+\subsection{Known System Limitations}
+We honestly report five limitations of the current system: (1) zero empirical accuracy or user-study results collected to date; (2) reliance on general LLM prompting rather than curriculum RAG, leaving factual accuracy dependent on model pretraining; (3) browser and OS dependency of the Web Speech API, whose Indic voice quality and availability vary across browsers; (4) client-side \texttt{localStorage} persistence without cloud authentication or instructor dashboards; and (5) single-key dependency for Gemini image processing without multi-key rotation.
+
+\section{Timeline to Submission}
+Table~\ref{tab:timeline} outlines an eight-week roadmap targeting an IEEE online or hybrid conference in India or Region 10 (e.g., IEEE T4E, IEEE ICCCNT, IEEE INDICON, or IEEE CONIT---[INSERT: verify exact upcoming CFP and submission deadline]).
+
+\begin{table}[t]
+\centering
+\caption{Eight-Week Roadmap to IEEE Conference Submission}
+\label{tab:timeline}
+\scriptsize
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Weeks} & \textbf{Milestone} & \textbf{Deliverable} \\
+\midrule
+1--2 & Curriculum RAG & NCERT vector index \& retrieval API \\
+3--4 & Test Set \& Metrics & Automated accuracy, CER, latency logs \\
+5 & Pilot User Study & [INSERT: $N$] student pre/post \& SUS data \\
+6 & Paper Drafting & Full 6-page IEEEtran manuscript \\
+7--8 & Guide Review \& Submit & Revisions \& camera-ready checks \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{Acknowledgment}
+Portions of this document were drafted with the assistance of an AI tool (Gemini). The authors reviewed and verified all content and references.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,167 @@
+{
+  "timestamp": "2026-12-22T08:43:32.846Z",
+  "reliability": {
+    "forcedGroqFaults_Nf": 5,
+    "geminiRecoveries_Nr": 5,
+    "recoveryRate_RR": 1,
+    "fallbackMedianMs": 2840,
+    "normalRequests_M": 19,
+    "normalSuccesses_Ns": 19,
+    "normalSuccessRate_SR": 1
+  },
+  "chat": {
+    "medianMs": 1835,
+    "p95Ms": 2579,
+    "perLanguage": [
+      {
+        "language": "Hindi",
+        "status": 200,
+        "ms": 1835,
+        "provider": "gemini",
+        "scriptShare": 0.831,
+        "retriedForScript": false,
+        "suggestionsCount": 3
+      },
+      {
+        "language": "Tamil",
+        "status": 200,
+        "ms": 1967,
+        "provider": "gemini",
+        "scriptShare": 0.901,
+        "retriedForScript": false,
+        "suggestionsCount": 3
+      },
+      {
+        "language": "Telugu",
+        "status": 200,
+        "ms": 2039,
+        "provider": "groq",
+        "scriptShare": 0.868,
+        "retriedForScript": false,
+        "suggestionsCount": 3
+      },
+      {
+        "language": "Marathi",
+        "status": 200,
+        "ms": 1509,
+        "provider": "groq",
+        "scriptShare": 0.925,
+        "retriedForScript": false,
+        "suggestionsCount": 3
+      },
+      {
+        "language": "Bengali",
+        "status": 200,
+        "ms": 1788,
+        "provider": "groq",
+        "scriptShare": 0.923,
+        "retriedForScript": false,
+        "suggestionsCount": 3
+      },
+      {
+        "language": "Gujarati",
+        "status": 200,
+        "ms": 1744,
+        "provider": "groq",
+        "scriptShare": 0.953,
+        "retriedForScript": false,
+        "suggestionsCount": 3
+      },
+      {
+        "language": "Kannada",
+        "status": 200,
+        "ms": 2275,
+        "provider": "groq",
+        "scriptShare": 0.928,
+        "retriedForScript": false,
+        "suggestionsCount": 3
+      },
+      {
+        "language": "Malayalam",
+        "status": 200,
+        "ms": 2579,
+        "provider": "groq",
+        "scriptShare": 0.937,
+        "retriedForScript": false,
+        "suggestionsCount": 3
+      },
+      {
+        "language": "English",
+        "status": 200,
+        "ms": 1158,
+        "provider": "groq",
+        "scriptShare": 1,
+        "retriedForScript": false,
+        "suggestionsCount": 3
+      }
+    ]
+  },
+  "transliteration": {
+    "medianMs": 6591,
+    "p95Ms": 6990,
+    "perLanguage": [
+      {
+        "language": "Hindi",
+        "status": 200,
+        "ms": 534,
+        "output": "न्यूटन का तीसरा नियम क्या है",
+        "scriptShare": 1
+      },
+      {
+        "language": "Tamil",
+        "status": 200,
+        "ms": 781,
+        "output": "ஒலிச்சேர்க்கை என்றால் என்ன",
+        "scriptShare": 1
+      },
+      {
+        "language": "Telugu",
+        "status": 200,
+        "ms": 2507,
+        "output": "న్యూటన్ మూడవ నియమం అంటే ఏంటి",
+        "scriptShare": 1
+      },
+      {
+        "language": "Marathi",
+        "status": 200,
+        "ms": 6694,
+        "output": "न्यूटनचा तिसरा नियम काय आहे",
+        "scriptShare": 1
+      },
+      {
+        "language": "Bengali",
+        "status": 200,
+        "ms": 6841,
+        "output": "সালোকসংশ্লেষ কি",
+        "scriptShare": 1
+      },
+      {
+        "language": "Gujarati",
+        "status": 200,
+        "ms": 6591,
+        "output": "ન્યુટનનું ત્રીજું નિયમ શું છે",
+        "scriptShare": 1
+      },
+      {
+        "language": "Kannada",
+        "status": 200,
+        "ms": 6962,
+        "output": "ದ್ಯುತಿ ಸಂಶ್ಲೇಷಣೆ ಎಂದರೆನು",
+        "scriptShare": 1
+      },
+      {
+        "language": "Malayalam",
+        "status": 200,
+        "ms": 6990,
+        "output": "പ്രകാശസംശ്ലേഷണം എങ്കിൽ എന്താണ്",
+        "scriptShare": 1
+      }
+    ]
+  },
+  "quiz": {
+    "status": 200,
+    "validCount": 5,
+    "droppedCount": 0,
+    "ms": 8807
+  }
+}
